@@ -49,6 +49,7 @@ export function NoteEditor({
       setTagsInput(note.tags.join(", "));
       setHasUnsavedChanges(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note?.id]); // Only reset when note ID changes
 
   // Debounced update function
@@ -113,6 +114,7 @@ export function NoteEditor({
     if (note && !note.title && !note.content && titleInputRef.current) {
       titleInputRef.current.focus();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [note?.id]);
 
   if (!note) {

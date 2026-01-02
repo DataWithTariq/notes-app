@@ -49,6 +49,7 @@ export function useNotes() {
   // Load notes on mount
   useEffect(() => {
     const loadedNotes = loadNotesFromStorage();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNotes(loadedNotes);
     setIsLoading(false);
   }, []);
