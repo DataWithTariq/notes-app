@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useNotes } from "@/hooks/use-notes";
 import { SearchBar } from "@/components/search-bar";
 import { NoteList } from "@/components/note-list";
@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { PlusCircle, Menu, X } from "lucide-react";
 
 export default function Home() {
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const {
     notes,
     isLoading,
@@ -62,6 +63,30 @@ export default function Home() {
     }
   };
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+N or Cmd+N: Create new note
+      if ((e.ctrlKey || e.metaKey) && e.key === "n") {
+        e.preventDefault();
+        handleCreateNote();
+      }
+
+      // Ctrl+K or Cmd+K: Focus search
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        // Open sidebar on mobile if closed
+        if (window.innerWidth < 768) {
+          setIsSidebarOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -111,7 +136,11 @@ export default function Home() {
               Nouvelle note
             </Button>
           </div>
-          <SearchBar value={searchQuery} onChange={setSearchQuery} />
+          <SearchBar
+            ref={searchInputRef}
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
         </div>
 
         <Separator />
